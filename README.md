@@ -1,5 +1,7 @@
 # StoryForge Studio — Anime & Story Season Builder
 
+**Live app: https://storyforge-studio-nu.vercel.app**
+
 **Forge a complete original anime or story season in seconds.** Pick a genre, setting, hero type,
 twist level and episode count — StoryForge Studio instantly generates title ideas, a logline, main
 characters with traits, flaws, gifts and arcs, an episode-by-episode outline with cliffhangers and
