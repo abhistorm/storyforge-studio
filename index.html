@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoryForge Studio — Anime &amp; Story Season Builder</title>
+<meta name="description" content="StoryForge Studio generates a complete original anime/story season plan in seconds: titles, logline, characters, episode outlines with cliffhangers, music moods and a downloadable poster card. Free, no sign-up.">
+<style>
+  :root{--bg:#07080f;--panel:#10121f;--panel2:#161a2e;--line:#262b45;--text:#eef0ff;--muted:#9aa3c7;
+        --accent:#7c3aed;--accent2:#f43f5e;--gold:#f59e0b;--radius:16px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1100px 520px at 80% -10%,#2a1650 0,transparent 60%),
+       radial-gradient(900px 480px at -10% 10%,#3b0f2b 0,transparent 55%),var(--bg);
+       color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  header{max-width:1180px;margin:0 auto;padding:44px 20px 8px;text-align:center}
+  .badge{display:inline-block;padding:5px 14px;border:1px solid var(--line);border-radius:999px;
+         color:var(--muted);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+  h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.02em;margin:14px 0 8px;
+     background:linear-gradient(92deg,#fff 20%,#c4b5fd 55%,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);max-width:680px;margin:0 auto;font-size:16px;line-height:1.6}
+  main{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+  .controls{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+            border-radius:var(--radius);padding:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+  label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+  select,input[type=number]{width:100%;background:#0b0d1a;color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px;font-size:15px;outline:none}
+  select:focus,input:focus{border-color:var(--accent)}
+  .actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+  button{cursor:pointer;border:0;border-radius:11px;padding:13px 22px;font-size:15px;font-weight:650;transition:.15s}
+  button:hover{transform:translateY(-1px);filter:brightness(1.12)}
+  .primary{background:linear-gradient(92deg,var(--accent),var(--accent2));color:#fff;flex:1;min-width:210px}
+  .ghost{background:#0b0d1a;color:var(--text);border:1px solid var(--line)}
+  #result{margin-top:26px;display:none}
+  .hero-card{border:1px solid var(--line);border-radius:20px;padding:34px;position:relative;overflow:hidden;
+             background:linear-gradient(135deg,#171233,#0b0d1a 60%)}
+  .hero-card:before{content:"";position:absolute;inset:0;background:radial-gradient(560px 240px at 88% 0,rgba(244,63,94,.28),transparent 65%)}
+  .hero-card>*{position:relative}
+  .kicker{color:var(--gold);letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:700}
+  .series-title{font-size:clamp(34px,5vw,56px);line-height:1.05;margin:10px 0}
+  .logline{color:#d6daf5;font-size:17px;line-height:1.65;max-width:820px}
+  .meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+  .chip{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+  .chip b{color:var(--text)}
+  h2{font-size:22px;margin:34px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{font-size:17px;margin-bottom:3px}
+  .role{color:var(--gold);font-size:13px;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:14px;line-height:1.55;margin-top:5px}
+  .card p b{color:#cfd5f5;font-weight:600}
+  .ep{display:grid;grid-template-columns:64px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);
+      border-radius:var(--radius);padding:18px;margin-bottom:12px}
+  .ep-num{font-size:30px;font-weight:800;color:transparent;-webkit-text-stroke:1.4px var(--accent);text-align:center;padding-top:4px}
+  .ep h3{font-size:16px;margin-bottom:6px}
+  .ep p{color:var(--muted);font-size:14.5px;line-height:1.6}
+  .ep .cliff{color:#fda4af}.ep .music{color:#a5b4fc;font-size:13.5px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  #saved{margin-top:8px}
+  .saved-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);
+              border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px}
+  .saved-item small{color:var(--muted)}
+  footer{max-width:1180px;margin:0 auto;padding:0 20px 44px;color:var(--muted);font-size:13.5px;line-height:1.6;text-align:center}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1c2140;color:#fff;
+         border:1px solid var(--line);padding:12px 20px;border-radius:999px;transition:.3s;opacity:0;z-index:9}
+  .toast.show{transform:translateX(-50%);opacity:1}
+  @media(max-width:560px){.ep{grid-template-columns:44px 1fr}.hero-card{padding:24px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Free Creator Tool · No Sign-Up</span>
+  <h1>StoryForge Studio</h1>
+  <p class="sub">Forge a complete original anime or story season in seconds — title ideas, logline,
+     characters with arcs, episode-by-episode outlines with cliffhangers, music moods and a downloadable poster card.</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="Story options">
+    <div><label for="genre">Genre</label><select id="genre"></select></div>
+    <div><label for="setting">Setting</label><select id="setting"><option value="">Surprise me</option></select></div>
+    <div><label for="hero">Hero Type</label><select id="hero"><option value="">Surprise me</option></select></div>
+    <div><label for="twist">Twist Level</label>
+      <select id="twist"><option value="low">Low — gentle reveals</option>
+      <option value="medium" selected>Medium — a real turning point</option>
+      <option value="high">High — season-shaking twist</option></select></div>
+    <div><label for="episodes">Episodes (1–24)</label><input type="number" id="episodes" min="1" max="24" value="12"></div>
+    <div class="actions">
+      <button class="primary" id="generate">Forge My Season</button>
+      <button class="ghost" id="randomise">Randomise Everything</button>
+    </div>
+  </section>
+
+  <section id="result" aria-live="polite"></section>
+
+  <h2>Saved Plans</h2>
+  <div id="saved"><p style="color:var(--muted)">No saved plans yet. Forge a season and press “Save Plan” — plans stay in your browser.</p></div>
+</main>
+
+<footer>
+  StoryForge Studio generates original story plans from built-in creative banks — everything runs in your browser,
+  nothing is uploaded. Plans are yours to use and adapt freely, including commercially.
+</footer>
+<div class="toast" id="toast"></div>
+<canvas id="poster" width="1200" height="675" style="display:none"></canvas>
+
+<script src="generator.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const genreSel=$('genre'), settingSel=$('setting'), heroSel=$('hero');
+  Object.entries(StoryForge.GENRES).forEach(([k,g])=>genreSel.add(new Option(g.label,k)));
+  StoryForge.SETTINGS.forEach(s=>settingSel.add(new Option(s,s)));
+  StoryForge.HERO_TYPES.forEach(h=>heroSel.add(new Option(h.type,h.type)));
+  let current=null;
+
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function render(plan){
+    current=plan;
+    $('result').style.display='block';
+    $('result').innerHTML=`
+    <div class="hero-card">
+      <div class="kicker">${esc(plan.genreLabel)} · ${plan.episodes.length} Episodes</div>
+      <div class="series-title">${esc(plan.title)}</div>
+      <p class="logline">${esc(plan.logline)}</p>
+      <div class="meta">
+        <span class="chip">Theme <b>${esc(plan.theme)}</b></span>
+        <span class="chip">Tone <b>${esc(plan.tone)}</b></span>
+        <span class="chip">Seed <b>${plan.seed}</b></span>
+        <span class="chip">Also consider <b>${esc(plan.titles[1])}</b> · <b>${esc(plan.titles[2])}</b></span>
+      </div>
+    </div>
+    <h2>Main Characters</h2>
+    <div class="grid">${plan.characters.map(c=>`
+      <article class="card"><h3>${esc(c.name)}</h3><div class="role">${esc(c.role)}</div>
+      <p><b>Trait:</b> ${esc(c.trait)}</p><p><b>Flaw:</b> ${esc(c.flaw)}</p>
+      <p><b>Gift:</b> ${esc(c.gift)}</p><p><b>Arc:</b> ${esc(c.arc)}</p></article>`).join('')}
+    </div>
+    <h2>Episode Guide</h2>
+    ${plan.episodes.map(e=>`
+      <article class="ep"><div class="ep-num">${e.number}</div><div>
+      <h3>${esc(e.title)}</h3><p>${esc(e.beat)}</p>
+      <p class="cliff"><b>Cliffhanger:</b> ${esc(e.cliffhanger)}</p>
+      <p class="music">Music mood: ${esc(e.music)}</p></div></article>`).join('')}
+    <div class="toolbar">
+      <button class="primary" id="posterBtn">Download Poster Card</button>
+      <button class="ghost" id="copyBtn">Copy Plan as Text</button>
+      <button class="ghost" id="exportBtn">Export .txt</button>
+      <button class="ghost" id="saveBtn">Save Plan</button>
+    </div>`;
+    $('posterBtn').onclick=downloadPoster;
+    $('copyBtn').onclick=async()=>{await navigator.clipboard.writeText(StoryForge.planToText(current));toast('Plan copied to clipboard');};
+    $('exportBtn').onclick=()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([StoryForge.planToText(current)],{type:'text/plain'}));
+      a.download=current.title.replace(/\s+/g,'-').toLowerCase()+'-season-plan.txt';a.click();};
+    $('saveBtn').onclick=savePlan;
+    $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function downloadPoster(){
+    const c=$('poster'),x=c.getContext('2d'),[bg,a1,a2]=current.palette;
+    const grad=x.createLinearGradient(0,0,1200,675);grad.addColorStop(0,bg);grad.addColorStop(1,'#05060c');
+    x.fillStyle=grad;x.fillRect(0,0,1200,675);
+    const glow=x.createRadialGradient(1020,60,40,1020,60,560);
+    glow.addColorStop(0,a2+'aa');glow.addColorStop(1,'transparent');x.fillStyle=glow;x.fillRect(0,0,1200,675);
+    x.strokeStyle=a1;x.lineWidth=3;x.strokeRect(36,36,1128,603);
+    x.fillStyle=a2;x.font='700 30px Inter,system-ui,sans-serif';
+    x.fillText((current.genreLabel+' · '+current.episodes.length+' EPISODES').toUpperCase(),80,140);
+    x.fillStyle='#ffffff';x.font='800 92px Inter,system-ui,sans-serif';
+    const words=current.title.split(' ');let line='',y=250;
+    words.forEach(w=>{if(x.measureText(line+' '+w).width>1020){x.fillText(line,80,y);y+=104;line=w;}else line=line?line+' '+w:w;});
+    x.fillText(line,80,y);
+    x.fillStyle='#c9cffb';x.font='400 30px Inter,system-ui,sans-serif';
+    const theme='Theme: '+current.theme;x.fillText(theme,80,560);
+    x.fillStyle='#8b93b8';x.font='400 24px Inter,system-ui,sans-serif';
+    x.fillText('Forged with StoryForge Studio',80,606);
+    const a=document.createElement('a');a.download=current.title.replace(/\s+/g,'-').toLowerCase()+'-poster.png';
+    a.href=c.toDataURL('image/png');a.click();toast('Poster card downloaded');
+  }
+
+  const KEY='storyforge-saved-plans';
+  function savedPlans(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  function savePlan(){
+    const plans=savedPlans();plans.unshift(current);
+    localStorage.setItem(KEY,JSON.stringify(plans.slice(0,20)));renderSaved();toast('Plan saved in your browser');
+  }
+  function renderSaved(){
+    const plans=savedPlans();
+    $('saved').innerHTML=plans.length?plans.map((p,i)=>`
+      <div class="saved-item"><div><b>${esc(p.title)}</b><br>
+      <small>${esc(p.genreLabel)} · ${p.episodes.length} episodes · seed ${p.seed}</small></div>
+      <div><button class="ghost" data-load="${i}">Open</button>
+      <button class="ghost" data-del="${i}">Delete</button></div></div>`).join('')
+      :'<p style="color:var(--muted)">No saved plans yet. Forge a season and press “Save Plan” — plans stay in your browser.</p>';
+    document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>render(plans[+b.dataset.load]));
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+      const p=savedPlans();p.splice(+b.dataset.del,1);localStorage.setItem(KEY,JSON.stringify(p));renderSaved();});
+  }
+
+  function forge(){
+    render(StoryForge.generatePlan({
+      genre:genreSel.value, setting:settingSel.value||undefined, heroType:heroSel.value||undefined,
+      twist:$('twist').value, episodes:parseInt($('episodes').value,10)||12 }));
+  }
+  $('generate').onclick=forge;
+  $('randomise').onclick=()=>{
+    const pick=sel=>sel.selectedIndex=Math.floor(Math.random()*sel.options.length);
+    pick(genreSel);pick(settingSel);pick(heroSel);pick($('twist'));
+    $('episodes').value=[8,10,12,12,13,16,24][Math.floor(Math.random()*7)];forge();
+  };
+  renderSaved();
+  forge(); // show a plan immediately so the page is alive on load
+})();
+</script>
+</body>
+</html>
